@@ -16,18 +16,33 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Negative zero (-0): weak_verifier dùng int('-0') == int('0') nên chấm 1.0, "
+        "trong khi hợp đồng C0/C1 cấm biểu diễn '-0' và chỉ chấp nhận '0' chuẩn."
+    ),
+    "text": "Nhập 15, xuất 15.\nĐáp số: -0",
+    "answer": "0",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 5\nĐáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12 ", "12", False),
+    ("Đáp số:\t12", "12", False),
+    ("Đáp số: 20 - 8 = 12", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+    assert len(set(CASES)) >= 8
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
